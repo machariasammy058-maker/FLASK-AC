@@ -57,15 +57,52 @@ insert_stock(stock2)
 stock=get_stock()
 print(stock)       
 
+def sales_per_day():
+    cur.execute("""
+        SELECT 
+            DATE(sales.created_at) AS sale_date,
+            SUM(sales.quantity * products.selling_price) AS total_sales 
+        FROM sales 
+        JOIN products ON sales.pid = products.id 
+        GROUP BY DATE(sales.created_at)
+        ORDER BY sale_date DESC;
+    """)
+    sales_product = cur.fetchall()
+    return sales_product
 
 
+sales_product = sales_per_day()
+print(sales_product)
 
 
+def profit_per_product():
+    
+    cur.execute("""
+        SELECT 
+            products.name AS product_name,
+            SUM((products.selling_price - products.buying_price) * sales.quantity) AS total_profit
+        FROM sales
+        JOIN products ON sales.pid = products.id
+        GROUP BY products.name
+        ORDER BY total_profit DESC;
+    """)
+    profit_data = cur.fetchall()
+    return profit_data  
 
+profit_results = profit_per_product()
+print(profit_results)
 
+def profit_per_day():
+     cur.execute("""
+                 select date(sales.created_at) as sale_date,
+                 sum((products.selling_price-products.buying_price)*sales.quantity)
+                 from sales
+                 join products on sales.pid=products.id
+                 group by date(sales.created_at)
+                 order by sale_date asc;                
+""")
+     daily_profit_data=cur.fetchall
+     return daily_profit_data
 
-
-
-
-
-
+daily_profits = profit_per_day()
+print(daily_profits)
